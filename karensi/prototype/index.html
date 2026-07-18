@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karensi — MVP Clickable Prototype</title>
+<style>
+  :root{
+    --midnight:#101c30; --midnight-2:#16263f; --midnight-3:#1e3050;
+    --jade:#1f5c4d; --jade-soft:#2e7a67; --ivory:#f5efe2; --ivory-dim:#cfc6b2;
+    --gold:#c9a45c; --gold-soft:#e0c690; --earth:#8a6f52; --danger:#a05c50;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Avenir Next','Segoe UI',system-ui,sans-serif}
+  body{background:#0a1220;color:var(--ivory);display:flex;justify-content:center;gap:28px;padding:24px;min-height:100vh}
+  .side{max-width:290px;font-size:13px;color:#8fa0b8;line-height:1.6;padding-top:8px}
+  .side h1{font-size:20px;color:var(--ivory);letter-spacing:.14em;margin-bottom:2px}
+  .side .sub{color:var(--gold);font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:16px}
+  .side ol{margin:10px 0 16px 18px}
+  .side li{margin-bottom:6px}
+  .side a{color:var(--gold-soft);cursor:pointer;text-decoration:underline}
+  .phone{width:390px;min-width:390px;height:820px;background:linear-gradient(170deg,var(--midnight) 0%,#0d1626 100%);
+    border-radius:36px;border:1px solid #2a3a55;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .screen{display:none;flex:1;overflow-y:auto;padding:26px 22px 96px}
+  .screen.active{display:block}
+  .screen::-webkit-scrollbar{width:0}
+  .eyebrow{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+  h2{font-size:22px;font-weight:600;margin-bottom:4px}
+  .lede{font-size:13px;color:var(--ivory-dim);line-height:1.55;margin-bottom:18px}
+  .card{background:var(--midnight-2);border:1px solid #26385a;border-radius:var(--radius);padding:16px;margin-bottom:12px}
+  .card h3{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+  .card p{font-size:14px;line-height:1.55}
+  .card .zh{color:var(--gold-soft);font-size:13px}
+  .muted{color:var(--ivory-dim);font-size:12.5px;line-height:1.5}
+  .btn{display:block;width:100%;text-align:center;background:var(--jade);color:var(--ivory);border:none;border-radius:12px;
+    padding:14px;font-size:14px;font-weight:600;letter-spacing:.04em;cursor:pointer;margin-top:10px}
+  .btn:hover{background:var(--jade-soft)}
+  .btn.gold{background:transparent;border:1px solid var(--gold);color:var(--gold-soft)}
+  .btn.ghost{background:transparent;border:1px solid #33456a;color:var(--ivory-dim)}
+  .btn.small{padding:9px;font-size:12.5px;margin-top:8px}
+  .btn[disabled]{opacity:.35;cursor:not-allowed}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .chip{padding:8px 14px;border-radius:999px;border:1px solid #33456a;font-size:12.5px;color:var(--ivory-dim);cursor:pointer;user-select:none}
+  .chip.on{background:var(--jade);border-color:var(--jade-soft);color:var(--ivory)}
+  .chip.big{font-size:13px;padding:10px 16px}
+  input[type=text],input[type=date],input[type=time],select,textarea{width:100%;background:var(--midnight-3);border:1px solid #33456a;
+    border-radius:10px;color:var(--ivory);padding:11px 12px;font-size:13.5px;margin:5px 0 12px}
+  label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8fa0b8}
+  .tabbar{position:absolute;bottom:0;left:0;right:0;background:rgba(13,20,36,.97);border-top:1px solid #26385a;
+    display:none;justify-content:space-around;padding:10px 4px 18px;z-index:20}
+  .tabbar.visible{display:flex}
+  .tab{text-align:center;font-size:9.5px;letter-spacing:.06em;color:#7386a3;cursor:pointer;width:60px}
+  .tab .ic{font-size:19px;display:block;margin-bottom:3px}
+  .tab.on{color:var(--gold-soft)}
+  .router-fab{position:absolute;bottom:86px;right:18px;width:48px;height:48px;border-radius:50%;background:var(--gold);color:#1c1608;
+    font-size:22px;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:21}
+  .router-fab.visible{display:flex}
+  .modal-bg{position:absolute;inset:0;background:rgba(5,9,17,.82);display:none;align-items:flex-end;z-index:30}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--midnight-2);border-top:1px solid var(--gold);border-radius:24px 24px 0 0;width:100%;padding:24px 22px 34px}
+  .route-opt{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid #22334f;cursor:pointer;font-size:14px}
+  .route-opt span{color:var(--gold);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+  .pill.rec{background:rgba(46,122,103,.25);color:#7fd0b8;border:1px solid var(--jade-soft)}
+  .pill.usable{background:rgba(201,164,92,.15);color:var(--gold-soft);border:1px solid var(--gold)}
+  .pill.neutral{background:rgba(140,150,170,.12);color:#9fb0c8;border:1px solid #46587a}
+  .pill.avoid{background:rgba(160,92,80,.15);color:#d99a8d;border:1px solid var(--danger)}
+  .date-card{cursor:pointer}
+  .date-card:hover{border-color:var(--gold)}
+  .progress{display:flex;gap:6px;margin-bottom:22px}
+  .progress i{flex:1;height:3px;background:#2a3a55;border-radius:2px}
+  .progress i.done{background:var(--gold)}
+  .hexline{height:8px;margin:3px auto;width:110px;background:var(--gold-soft);border-radius:2px}
+  .hexline.broken{background:linear-gradient(90deg,var(--gold-soft) 42%,transparent 42%,transparent 58%,var(--gold-soft) 58%)}
+  .hexline.changing{outline:1px solid var(--ivory);outline-offset:2px}
+  .compass{width:210px;height:210px;border:1px solid #33456a;border-radius:50%;margin:14px auto;position:relative;background:radial-gradient(circle,var(--midnight-3),var(--midnight-2))}
+  .compass b{position:absolute;font-size:11px;color:#7386a3;transform:translate(-50%,-50%)}
+  .compass b.fav{color:var(--gold);font-size:12px}
+  .checkrow{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;margin-bottom:12px;cursor:pointer}
+  .checkrow input{margin-top:3px;accent-color:var(--gold)}
+  .done-flag{color:#7fd0b8;font-size:12.5px;display:none;margin-top:8px}
+  .kv{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid #22334f}
+  .kv b{color:var(--ivory-dim);font-weight:400}
+  .banner{background:rgba(201,164,92,.1);border:1px solid var(--gold);border-radius:var(--radius);padding:13px;font-size:12.5px;line-height:1.5;margin-bottom:12px;color:var(--gold-soft)}
+  .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin:10px 0}
+  .pillar{background:var(--midnight-3);border:1px solid #33456a;border-radius:10px;padding:10px 4px;font-size:12px}
+  .pillar .cn{font-size:20px;color:var(--gold-soft);display:block;margin:4px 0}
+  .pillar small{color:#7386a3;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase}
+  .back{font-size:12px;color:#8fa0b8;cursor:pointer;margin-bottom:14px;display:inline-block}
+  .flow-note{background:rgba(31,92,77,.15);border-left:3px solid var(--jade-soft);padding:8px 12px;font-size:11.5px;color:#9fc6b8;margin-bottom:16px;border-radius:0 8px 8px 0}
+</style>
+</head>
+<body>
+
+<div class="side">
+  <h1>KARENSI</h1>
+  <div class="sub">MVP clickable prototype</div>
+  <p>Turn metaphysical insight into clear, timely action. This prototype wires the MVP screen map (S-xx) and flows (F1–F8) from the PRD. Sample data uses Karen's profile: Ji Earth 己土 Day Master · Open Door · Heart Star · Chief Deity.</p>
+  <ol>
+    <li><a onclick="startOnboarding()">F1 — Onboarding → Blueprint</a></li>
+    <li><a onclick="go('today')">F2 — Daily loop (Today)</a></li>
+    <li><a onclick="go('oracle')">F3 — Oracle + guardrail</a></li>
+    <li><a onclick="go('calendar')">F4 — Date selection</a></li>
+    <li><a onclick="go('battle')">F5 — Battle Room</a></li>
+    <li><a onclick="go('journal')">F6 — Journal & weekly review</a></li>
+    <li><a onclick="openRouter()">F7 — Decision Router</a></li>
+    <li><a onclick="demoF8()">F8 — Proposal journey (auto-guided)</a></li>
+  </ol>
+  <p style="font-size:11.5px">Guardrails wired: Oracle repetition cooldown, vague-goal bounce in the Battle Room, no universal score across systems, boundaries acknowledgement gate.</p>
+</div>
+
+<div class="phone">
+
+  <!-- ===================== F1 ONBOARDING ===================== -->
+  <div class="screen active" id="s00">
+    <div style="text-align:center;margin-top:130px">
+      <div class="eyebrow">Karensi</div>
+      <h2 style="font-size:28px;margin-bottom:14px">Your private<br>strategy chamber</h2>
+      <p class="lede">Know the season. Read the situation.<br>Choose the timing. Take the action.</p>
+      <button class="btn" onclick="show('s01')">Begin</button>
+      <button class="btn ghost" onclick="skipToApp()">I already have a profile → Today</button>
+    </div>
+  </div>
+
+  <div class="screen" id="s01">
+    <div class="progress"><i class="done"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="eyebrow">Step 1 · S-01</div><h2>Account setup</h2>
+    <p class="lede">Your birth data is the foundation of every calculation.</p>
+    <label>Name</label><input type="text" value="Karen">
+    <label>Date of birth</label><input type="date" value="1980-06-15">
+    <label>Time of birth</label><input type="time" value="14:30">
+    <label>Place of birth</label><input type="text" value="Kuala Lumpur, Malaysia">
+    <label>Current location</label><input type="text" value="Kuala Lumpur, Malaysia">
+    <button class="btn" onclick="show('s02')">Next</button>
+  </div>
+
+  <div class="screen" id="s02">
+    <div class="progress"><i class="done"></i><i class="done"></i><i></i><i></i><i></i><i></i></div>
+    <div class="eyebrow">Step 2 · S-02</div><h2>Birth-time confidence</h2>
+    <p class="lede">Uncertain birth times affect the Hour Pillar, Life Palace and some QiMen attributes. Karensi will flag interpretations that depend on them.</p>
+    <div class="chip-row" id="btc">
+      <div class="chip big on" onclick="pick(this,'btc')">Exact</div>
+      <div class="chip big" onclick="pick(this,'btc')">Approximate</div>
+      <div class="chip big" onclick="pick(this,'btc')">Unknown</div>
+    </div>
+    <button class="btn" onclick="show('s03')">Next</button>
+  </div>
+
+  <div class="screen" id="s03">
+    <div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i><i></i></div>
+    <div class="eyebrow">Step 3 · S-03</div><h2>What matters most right now?</h2>
+    <p class="lede">Choose up to three. These shape your monthly priorities.</p>
+    <div class="chip-row" id="goals">
+      <div class="chip big on" onclick="pickGoal(this)">Business</div>
+      <div class="chip big on" onclick="pickGoal(this)">Wealth</div>
+      <div class="chip big" onclick="pickGoal(this)">Career</div>
+      <div class="chip big" onclick="pickGoal(this)">Health</div>
+      <div class="chip big" onclick="pickGoal(this)">Relationship</div>
+      <div class="chip big" onclick="pickGoal(this)">Family</div>
+      <div class="chip big on" onclick="pickGoal(this)">Purpose</div>
+      <div class="chip big" onclick="pickGoal(this)">Personal growth</div>
+      <div class="chip big" onclick="pickGoal(this)">Travel</div>
+      <div class="chip big" onclick="pickGoal(this)">Legacy</div>
+    </div>
+    <p class="muted" id="goalHint" style="display:none;color:var(--gold-soft)">Three goals keep the strategy focused — deselect one first.</p>
+    <button class="btn" onclick="show('s04')">Next</button>
+  </div>
+
+  <div class="screen" id="s04">
+    <div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i></div>
+    <div class="eyebrow">Step 4 · S-04/S-05</div><h2>How should Karensi speak to you?</h2>
+    <p class="lede">Experience level</p>
+    <div class="chip-row" id="exp">
+      <div class="chip big" onclick="pick(this,'exp')">Beginner</div>
+      <div class="chip big on" onclick="pick(this,'exp')">Familiar</div>
+      <div class="chip big" onclick="pick(this,'exp')">Practitioner</div>
+    </div>
+    <p class="lede" style="margin-top:14px">Guidance preference</p>
+    <div class="chip-row" id="pref">
+      <div class="chip big" onclick="pick(this,'pref')">Simple</div>
+      <div class="chip big on" onclick="pick(this,'pref')">Balanced</div>
+      <div class="chip big" onclick="pick(this,'pref')">Technical</div>
+    </div>
+    <button class="btn" onclick="calcBlueprint()">Generate my Blueprint</button>
+  </div>
+
+  <div class="screen" id="s06">
+    <div style="text-align:center;margin-top:200px">
+      <div class="eyebrow">S-06</div>
+      <h2>Reading the pillars…</h2>
+      <p class="lede">Calculating your natal chart and QiMen Destiny.</p>
+    </div>
+  </div>
+
+  <div class="screen" id="s07">
+    <div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i></div>
+    <div class="eyebrow">S-07 · Your Blueprint</div>
+    <h2>己土 Ji Earth</h2>
+    <p class="lede">The nourishing field — steady, cultivating, quietly strategic.</p>
+    <div class="card"><h3>One strength</h3><p>You build durable structures: relationships, systems and wealth that compound over seasons.</p></div>
+    <div class="card"><h3>One growth edge</h3><p>Deciding before every detail is certain. The field must sometimes be planted before the rain is confirmed.</p></div>
+    <div class="card"><h3>Current life season</h3><p>A season of structured expansion — favourable for negotiation, positioning and long-term agreements.</p></div>
+    <div class="card"><h3>How to use Karensi</h3><p class="muted">Start each day on Today. Route big questions through the compass button. Record what you do — the Journal is where Karensi learns with you.</p></div>
+    <button class="btn" onclick="show('s08')">Continue</button>
+  </div>
+
+  <div class="screen" id="s08">
+    <div class="progress"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></div>
+    <div class="eyebrow">S-08</div><h2>Before you enter</h2>
+    <p class="lede">Karensi asks you to acknowledge how it should — and should not — be used.</p>
+    <div class="checkrow"><input type="checkbox" class="ack" onchange="ackCheck()"><span>Karensi provides guidance, not guarantees.</span></div>
+    <div class="checkrow"><input type="checkbox" class="ack" onchange="ackCheck()"><span>Important medical, financial and legal decisions require qualified professionals.</span></div>
+    <div class="checkrow"><input type="checkbox" class="ack" onchange="ackCheck()"><span>Repeated divination on the same question is discouraged by design.</span></div>
+    <div class="checkrow"><input type="checkbox" class="ack" onchange="ackCheck()"><span>I remain responsible for my decisions.</span></div>
+    <button class="btn" id="enterBtn" disabled onclick="skipToApp()">Enter Karensi</button>
+  </div>
+
+  <!-- ===================== S-10 TODAY ===================== -->
+  <div class="screen" id="today">
+    <div class="eyebrow">S-10 · Today — 甲寅 Wood Tiger day</div>
+    <h2>Daily Command Centre</h2>
+    <p class="lede">Friday · fourth solar month</p>
+    <div class="card"><h3>Daily energy</h3><p>Today favours planning, relationship repair and quiet positioning. Avoid forcing immediate closure.</p></div>
+    <div class="card"><h3>For your Ji Earth Day Master</h3><p>Today's Wood energy presses on Earth — expect demands on your attention. Used well, that pressure sharpens discipline and decision-making.</p>
+      <p class="muted" style="margin-top:6px;cursor:pointer" onclick="alert('S-11: full technical day chart (stems, branches, stars) — technical-preference users only.')">▸ View technical detail</p></div>
+    <div class="card"><h3>Best use of the day</h3><p><span class="pill rec">Manage</span>&nbsp; Consolidate, review, and prepare — not a day to launch.</p></div>
+    <div class="card"><h3>Main caution</h3><p>Avoid overcommitting or making promises before checking the details.</p></div>
+    <div class="card"><h3>Earthly action</h3><p>Review and send the revised proposal before the afternoon.</p>
+      <button class="btn small" id="doneBtn" onclick="markDone()">Mark done</button>
+      <div class="done-flag" id="doneFlag">✓ Done — recorded in your Journal.</div>
+      <div style="display:flex;gap:8px"><button class="btn small ghost" style="flex:1" onclick="alert('Added to device calendar.')">Add to calendar</button>
+      <button class="btn small ghost" style="flex:1" onclick="alert('S-12: daily note editor.')">Save note</button></div></div>
+    <div class="card" style="border-color:var(--gold)"><h3>QiMen window · optional</h3>
+      <p><b>2:00–4:00 PM · Northwest</b></p>
+      <p class="muted">開門 Kai Men, the Open Door, supports access, beginnings and opportunity. Favourable for strategic conversations and reaching decision-makers.</p>
+      <button class="btn small gold" onclick="alert('One reminder scheduled: “Your selected QiMen action window begins soon.”')">Remind me</button></div>
+    <div class="card"><h3>Was this relevant?</h3>
+      <div class="chip-row"><div class="chip" onclick="rate(this)">Yes</div><div class="chip" onclick="rate(this)">Partly</div><div class="chip" onclick="rate(this)">No</div></div></div>
+  </div>
+
+  <!-- ===================== S-20 BLUEPRINT ===================== -->
+  <div class="screen" id="blueprint">
+    <div class="eyebrow">S-20 · Blueprint</div><h2>己土 Ji Earth Day Master</h2>
+    <p class="lede">Yin Earth — the cultivated field. Steady accumulation, quiet influence, long games.</p>
+    <div class="card"><h3>S-21 · Four Pillars</h3>
+      <div class="pillars">
+        <div class="pillar"><small>Hour</small><span class="cn">辛未</span>Xin Wei</div>
+        <div class="pillar"><small>Day</small><span class="cn">己巳</span>Ji Si</div>
+        <div class="pillar"><small>Month</small><span class="cn">壬午</span>Ren Wu</div>
+        <div class="pillar"><small>Year</small><span class="cn">庚申</span>Geng Shen</div>
+      </div>
+      <div class="kv"><b>QiMen Destiny</b><span>Open Door · Heart Star · Chief Deity</span></div>
+      <div class="kv"><b>Life Gua</b><span>2 Kun 坤</span></div>
+      <div class="kv"><b>Current Luck Pillar</b><span>2019–2029 · structured expansion</span></div>
+    </div>
+    <div class="card"><h3>S-25 · Timing now</h3>
+      <p><b>This year:</b> growth supported — visibility and alliances.</p>
+      <p><b>This month:</b> Direct Officer theme — negotiation, formal agreements and structured beginnings are supported.</p>
+      <p class="muted" style="margin-top:6px">Next transition: solar month change in 12 days.</p></div>
+    <div class="card"><h3>S-26 · Personal compass</h3>
+      <div class="compass">
+        <b style="top:8%;left:50%">N</b><b class="fav" style="top:16%;left:80%">NE</b><b class="fav" style="top:50%;left:92%">E?</b>
+        <b style="top:84%;left:80%">SE</b><b style="top:92%;left:50%">S</b><b class="fav" style="top:84%;left:20%">SW</b>
+        <b class="fav" style="top:50%;left:8%">W</b><b class="fav" style="top:16%;left:20%">NW</b>
+        <b style="top:50%;left:50%;color:var(--gold-soft);font-size:16px">己</b>
+      </div>
+      <p class="muted">Southwest, Northwest, West and Northeast generally support you. Context matters — the Battle Room refines this per action.</p></div>
+    <div class="card"><h3>S-23/S-24 · Strategy</h3>
+      <p><b>Decision style:</b> deliberate; strongest after structured comparison.</p>
+      <p><b>Wealth style:</b> Direct Wealth — accumulation through consistent, managed value.</p>
+      <p class="muted" style="margin-top:6px;cursor:pointer" onclick="alert('Full Ten Gods profile: ten expandable rows with practical interpretations.')">▸ Full Ten Gods profile</p></div>
+  </div>
+
+  <!-- ===================== S-30 ORACLE ===================== -->
+  <div class="screen" id="oracle">
+    <div class="eyebrow">S-30 · Oracle</div><h2>Yi Jing counsel</h2>
+    <p class="lede">For uncertain or changing situations. One question, considered well, beats ten asked anxiously.</p>
+    <div class="card"><h3>Open readings</h3>
+      <div class="kv" style="cursor:pointer" onclick="show('s34')"><b>“True condition of the proposal?”</b><span>review in 5 days</span></div></div>
+    <button class="btn" onclick="show('s31')">New reading</button>
+  </div>
+
+  <div class="screen" id="s31">
+    <span class="back" onclick="show('oracle')">← Oracle</span>
+    <div class="eyebrow">S-31 · Frame the situation</div><h2>Before you cast</h2>
+    <label>What is happening?</label><input type="text" id="q1" placeholder="Describe the situation…" value="A key client is delaying the proposal decision">
+    <label>What outcome do you seek?</label><input type="text" placeholder="Optional">
+    <label>What decision are you considering?</label><input type="text" placeholder="Optional">
+    <label>What has already changed?</label><input type="text" placeholder="Optional">
+    <label>What is within your control?</label><input type="text" placeholder="Optional">
+    <button class="btn" onclick="tryCast()">Cast</button>
+    <p class="muted" style="margin-top:10px">Karensi checks for similar recent questions before casting.</p>
+  </div>
+
+  <div class="screen" id="s31a">
+    <div class="eyebrow" style="margin-top:60px">S-31a · Guardrail</div>
+    <h2>You have already consulted this situation</h2>
+    <p class="lede">A similar question was asked 2 days ago. The cooldown for ordinary questions is 7 days; 14 for major decisions. Review the previous guidance before casting again.</p>
+    <button class="btn" onclick="show('s34')">Review previous guidance</button>
+    <button class="btn gold" onclick="materialChange()">Something material has changed</button>
+    <button class="btn ghost" onclick="show('oracle')">Cancel</button>
+  </div>
+
+  <div class="screen" id="s33">
+    <span class="back" onclick="show('oracle')">← Oracle</span>
+    <div class="eyebrow">S-33 · Reading</div>
+    <h2>Hexagram 5 · 需 Xu — Waiting</h2>
+    <div style="margin:14px 0">
+      <div class="hexline broken"></div><div class="hexline"></div><div class="hexline broken changing"></div>
+      <div class="hexline"></div><div class="hexline"></div><div class="hexline"></div>
+      <p class="muted" style="text-align:center;margin-top:6px">Line 4 changing → Hexagram 43 · 夬 Guai — Breakthrough</p>
+    </div>
+    <div class="card"><h3>Diagnosis</h3><p>This is not a rejection. The structure is incomplete. Strengthen the foundation before asking for commitment.</p></div>
+    <div class="card"><h3>Posture</h3><p>Build, don't push. Nourish the relationship while the conditions mature.</p></div>
+    <div class="card"><h3>Do / Avoid</h3><p><b>Do:</b> supply the missing evidence the other side needs internally.</p><p><b>Avoid:</b> forcing a deadline this week.</p></div>
+    <div class="card"><h3>Signs of maturity · review</h3><p class="muted">They ask about implementation details, or introduce a second stakeholder. Suggested review: 7 days.</p></div>
+    <button class="btn" onclick="show('s34')">Save reading</button>
+  </div>
+
+  <div class="screen" id="s34">
+    <span class="back" onclick="show('oracle')">← Oracle</span>
+    <div class="eyebrow">S-34 · Saved reading</div><h2>“True condition of the proposal?”</h2>
+    <div class="card"><h3>Guidance on record</h3><p>Hexagram 5 → 43. Strengthen the foundation before asking for commitment. Posture: build, don't push.</p></div>
+    <div class="card"><h3>Since then</h3><p class="muted">No material change recorded. Review scheduled in 5 days.</p></div>
+    <button class="btn small gold" onclick="alert('Material change form: new offer / decision-maker changed / terms changed / relationship changed / new evidence.')">Record a material change</button>
+    <button class="btn small ghost" onclick="alert('Journal entry editor opens pre-linked to this reading.')">Record an action</button>
+    <button class="btn small ghost" onclick="alert('Reading closed. It moves to the archive.')">Close reading</button>
+  </div>
+
+  <!-- ===================== S-40 CALENDAR ===================== -->
+  <div class="screen" id="calendar">
+    <div class="eyebrow">S-40 · Calendar</div><h2>Tong Shu date selection</h2>
+    <p class="lede">Shortlist dates by activity, personal compatibility and day quality.</p>
+    <div class="card"><h3>Upcoming selected dates</h3><p class="muted">None yet — find a date below.</p></div>
+    <button class="btn" onclick="show('s41')">Find a date</button>
+  </div>
+
+  <div class="screen" id="s41">
+    <span class="back" onclick="show('calendar')">← Calendar</span>
+    <div class="eyebrow">S-41 · Date search</div><h2>What are you planning?</h2>
+    <label>Activity</label>
+    <select id="activity"><option>Sign agreement</option><option>Launch business or campaign</option><option>Important meeting</option><option>Start a new role</option><option>Travel</option><option>Move house</option><option>Renovation</option><option>Medical procedure</option><option>Marriage or engagement</option><option>Hire important staff</option><option>Begin a long-term project</option><option>Debt collection</option><option>Remove or end something</option><option>Cleansing or decluttering</option><option>Funeral or burial</option></select>
+    <div class="flow-note">Planning horizon for agreements: 2–8 weeks out.</div>
+    <label>From</label><input type="date" value="2026-07-20">
+    <label>To</label><input type="date" value="2026-08-28">
+    <label>Other key person (optional)</label><input type="text" placeholder="Adds compatibility check">
+    <button class="btn" onclick="searchDates()">Search dates</button>
+    <p class="muted" id="medNote" style="display:none;color:var(--gold-soft)">Note: medical urgency always overrides date selection. Follow your clinician's advice first.</p>
+  </div>
+
+  <div class="screen" id="s42">
+    <span class="back" onclick="show('s41')">← Search</span>
+    <div class="eyebrow">S-42 · Results · Sign agreement</div><h2>Candidate dates</h2>
+    <div class="card date-card" onclick="show('s43')"><span class="pill rec">Recommended</span>
+      <p style="margin-top:8px"><b>Thu 30 Jul</b> · 成 Success Officer · score 88</p>
+      <p class="muted">Strong alignment for formal agreements; harmonises with your Day Pillar.</p></div>
+    <div class="card date-card" onclick="show('s43')"><span class="pill rec">Recommended</span>
+      <p style="margin-top:8px"><b>Tue 4 Aug</b> · 定 Establish Officer · score 84</p>
+      <p class="muted">Supports structured beginnings and commitments.</p></div>
+    <div class="card date-card" onclick="show('s43')"><span class="pill usable">Usable</span>
+      <p style="margin-top:8px"><b>Fri 14 Aug</b> · 開 Open Officer · score 71</p>
+      <p class="muted">Supportive, but avoid evening negotiation.</p></div>
+    <div class="card"><span class="pill avoid">Avoid</span>
+      <p style="margin-top:8px"><b>Mon 27 Jul</b> · clashes your Day Pillar</p>
+      <p class="muted">A personal clash day — unsuitable timing for commitments, not a disaster. Choose another day.</p></div>
+  </div>
+
+  <div class="screen" id="s43">
+    <span class="back" onclick="show('s42')">← Results</span>
+    <div class="eyebrow">S-43 · Date card</div><h2>Thursday 30 July</h2>
+    <span class="pill rec">Recommended · 88</span>
+    <div class="card" style="margin-top:12px"><h3>Classification</h3><p>成 Cheng, the Success Officer — completion and formalisation.</p></div>
+    <div class="card"><h3>Best for / avoid</h3><p><b>Best:</b> formal agreements, official commitments, structured beginnings.</p><p><b>Avoid:</b> confrontational negotiation during the evening period.</p></div>
+    <div class="card"><h3>For you</h3><p>The day's Earth-Metal flow supports your Ji Earth output — articulate value clearly.</p></div>
+    <div class="card"><h3>QiMen hours</h3><p class="muted">2:00–4:00 PM window carries the Open Door in your favourable Northwest.</p></div>
+    <button class="btn" onclick="alert('Date selected. Event created; “upcoming selected date” reminder armed.')">Select this date</button>
+    <button class="btn gold" onclick="show('s51')">Send to Battle Room →</button>
+  </div>
+
+  <!-- ===================== S-50 BATTLE ROOM ===================== -->
+  <div class="screen" id="battle">
+    <div class="eyebrow">S-50 · Battle Room</div><h2>QiMen tactical execution</h2>
+    <p class="lede">For important actions only — meetings, negotiations, launches, difficult conversations. Not for routine emails.</p>
+    <div class="card"><h3>Active plans</h3><p class="muted">None armed. Create one from a clear goal.</p></div>
+    <button class="btn" onclick="show('s51')">New battle plan</button>
+  </div>
+
+  <div class="screen" id="s51">
+    <span class="back" onclick="show('battle')">← Battle Room</span>
+    <div class="eyebrow">S-51 · Goal definition</div><h2>The Battle Room needs a clear goal</h2>
+    <label>Specific goal</label><input type="text" id="goal" placeholder="What exactly do you want to happen, with whom, by when?" value="">
+    <p class="muted" id="vagueMsg" style="display:none;color:var(--gold-soft)">Too vague. Try: “Present the revised proposal to [name] and secure agreement in principle.”</p>
+    <label>Target person / situation</label><input type="text" value="Client decision-maker">
+    <label>Desired outcome</label><input type="text" value="Agreement in principle">
+    <label>Date & window</label><input type="text" value="Thu 30 Jul, afternoon">
+    <div class="chip-row"><div class="chip on">In person</div><div class="chip">Digital</div><div class="chip">Remote</div></div>
+    <div class="chip-row"><div class="chip">Routine</div><div class="chip on">Important</div><div class="chip">Critical</div></div>
+    <button class="btn" onclick="genPlan()">Generate plan</button>
+  </div>
+
+  <div class="screen" id="s52">
+    <span class="back" onclick="show('battle')">← Battle Room</span>
+    <div class="eyebrow">S-52 · Battle Plan</div><h2>Proposal meeting · Thu 30 Jul</h2>
+    <div class="card" style="border-color:var(--gold)"><h3>Time</h3>
+      <p><b>Primary: 2:00–4:00 PM</b> · backup: 4:00–5:00 PM</p></div>
+    <div class="card"><h3>Direction</h3><p><b>Northwest.</b> Travel toward it to the meeting; sit facing it if you can choose your seat.</p></div>
+    <div class="card"><h3>Posture</h3><p><b>Negotiate from value.</b> Open with shared interests, present evidence, ask for access before commitment.</p></div>
+    <div class="banner">The larger season supports growth and the day is Recommended — but the 1–2 PM hour is obstructed. Use the primary window, not lunch. Karensi never flattens these levels into one score.</div>
+    <div class="card"><h3>Components · simplified</h3>
+      <p class="muted">開門 Open Door — access · 天心 Heart Star — precision · 值符 Chief Deity — authority. <span style="cursor:pointer;color:var(--gold-soft)" onclick="alert('S-53: full QiMen chart for experienced users.')">▸ Advanced chart</span></p></div>
+    <div class="card"><h3>Checklist</h3>
+      <div class="checkrow"><input type="checkbox"><span>Prepare three facts that strengthen the foundation</span></div>
+      <div class="checkrow"><input type="checkbox"><span>Open with shared interests</span></div>
+      <div class="checkrow"><input type="checkbox"><span>Make the request inside the 2–4 PM window</span></div>
+      <div class="checkrow"><input type="checkbox"><span>Record the outcome afterward</span></div></div>
+    <button class="btn" onclick="alert('Plan armed. Reminders: evening before + shortly before the window.')">Arm this plan</button>
+    <button class="btn ghost" onclick="show('s54')">Simulate: the meeting happened →</button>
+  </div>
+
+  <div class="screen" id="s54">
+    <div class="eyebrow" style="margin-top:40px">S-54 · Reflection</div><h2>How did it go?</h2>
+    <label>Outcome</label><textarea rows="3">They agreed in principle; contract review next week.</textarea>
+    <label>Was the guidance useful?</label>
+    <div class="chip-row"><div class="chip on">Very</div><div class="chip">Somewhat</div><div class="chip">Not really</div></div>
+    <label>Lesson</label><textarea rows="2">Evidence-first opening worked; don't rush the close.</textarea>
+    <button class="btn" onclick="saveReflection()">Save to Journal</button>
+  </div>
+
+  <!-- ===================== S-60 JOURNAL ===================== -->
+  <div class="screen" id="journal">
+    <div class="eyebrow">S-60 · Journal</div><h2>Action & outcome</h2>
+    <p class="lede">Karensi succeeds when guidance becomes recorded action.</p>
+    <div class="chip-row"><div class="chip on">All</div><div class="chip">Purpose</div><div class="chip">Wellness</div><div class="chip">Financial</div><div class="chip">Family</div><div class="chip">Relationship</div><div class="chip">Contribution</div></div>
+    <div class="card" id="jEntry" style="display:none"><h3>Today · Battle Room · Financial life</h3><p>Proposal meeting — agreement in principle. Guidance rated: very useful.</p></div>
+    <div class="card"><h3>Thu · Oracle · Financial life</h3><p>“True condition of the proposal?” → strengthen foundation. Action: sent evidence pack. Review in 5 days.</p></div>
+    <div class="card"><h3>Wed · Today · Purpose</h3><p>Earthly action completed: revised proposal sent before the afternoon.</p></div>
+    <div class="card"><h3>S-64 · Patterns <span style="text-transform:none;letter-spacing:0;color:#7386a3">· reflective insight, not proof</span></h3>
+      <p class="muted">Your recorded outcomes are stronger on Manage days than Launch days this month. Guidance-to-action gap: 2 open items.</p></div>
+    <button class="btn gold" onclick="show('s62')">Start weekly review · 10–15 min</button>
+  </div>
+
+  <div class="screen" id="s62">
+    <span class="back" onclick="show('journal')">← Journal</span>
+    <div class="eyebrow">S-62 · Weekly review</div><h2>This week</h2>
+    <label>What moved forward?</label><input type="text" value="Proposal — agreement in principle">
+    <label>What stayed blocked?</label><input type="text" placeholder="…">
+    <label>Life area needing attention</label>
+    <div class="chip-row"><div class="chip">Purpose</div><div class="chip on">Wellness</div><div class="chip">Financial</div><div class="chip">Family</div></div>
+    <label>One unresolved situation for the Oracle?</label><input type="text" placeholder="Optional">
+    <button class="btn" onclick="weeklyOut()">Produce my week</button>
+    <div class="card" id="weekOut" style="display:none"><h3>Your week</h3>
+      <p>◆ 3 priorities: contract review · cash-flow plan · sleep before midnight</p>
+      <p>◆ Date to select: contract signing (→ Calendar)</p>
+      <p>◆ One conversation: align with partner on Q4 scope</p>
+      <p>◆ Self-care: two evenings offline</p></div>
+  </div>
+
+  <!-- ===== Decision Router modal ===== -->
+  <div class="modal-bg" id="routerModal" onclick="if(event.target===this)closeRouter()">
+    <div class="modal">
+      <div class="eyebrow">S-90 · Decision Router</div>
+      <h2 style="margin-bottom:10px">What do you need right now?</h2>
+      <div class="route-opt" onclick="route('blueprint')">Understand myself <span>Blueprint</span></div>
+      <div class="route-opt" onclick="route('oracle')">Understand the situation <span>Oracle</span></div>
+      <div class="route-opt" onclick="route('calendar')">Choose a date <span>Calendar</span></div>
+      <div class="route-opt" onclick="route('battle')">Plan an important action <span>Battle Room</span></div>
+      <div class="route-opt" onclick="route('journal')">Review my progress <span>Journal</span></div>
+    </div>
+  </div>
+
+  <div class="router-fab" id="fab" onclick="openRouter()">🧭</div>
+
+  <div class="tabbar" id="tabbar">
+    <div class="tab" data-t="today" onclick="go('today')"><span class="ic">☀️</span>Today</div>
+    <div class="tab" data-t="blueprint" onclick="go('blueprint')"><span class="ic">🀄</span>Blueprint</div>
+    <div class="tab" data-t="oracle" onclick="go('oracle')"><span class="ic">☯️</span>Oracle</div>
+    <div class="tab" data-t="calendar" onclick="go('calendar')"><span class="ic">📅</span>Calendar</div>
+    <div class="tab" data-t="battle" onclick="go('battle')"><span class="ic">⚔️</span>Battle</div>
+    <div class="tab" data-t="journal" onclick="go('journal')"><span class="ic">📖</span>Journal</div>
+  </div>
+</div>
+
+<script>
+const mains={today:'today',blueprint:'blueprint',oracle:'oracle',calendar:'calendar',battle:'battle',journal:'journal'};
+let onboarded=false, oracleAsked=true; // a similar reading already exists → guardrail demo fires first
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const inApp=onboarded&&!id.match(/^s0/);
+  document.getElementById('tabbar').classList.toggle('visible',inApp);
+  document.getElementById('fab').classList.toggle('visible',inApp);
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',mains[id]===t.dataset.t));
+}
+function go(id){onboarded=true;show(id)}
+function skipToApp(){onboarded=true;show('today')}
+function startOnboarding(){onboarded=false;show('s00')}
+function pick(el,group){document.querySelectorAll('#'+group+' .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+function pickGoal(el){
+  const on=document.querySelectorAll('#goals .chip.on').length;
+  if(!el.classList.contains('on')&&on>=3){document.getElementById('goalHint').style.display='block';return}
+  document.getElementById('goalHint').style.display='none';el.classList.toggle('on');
+}
+function calcBlueprint(){show('s06');setTimeout(()=>show('s07'),1400)}
+function ackCheck(){
+  const all=[...document.querySelectorAll('.ack')].every(c=>c.checked);
+  document.getElementById('enterBtn').disabled=!all;
+}
+function markDone(){document.getElementById('doneBtn').style.display='none';document.getElementById('doneFlag').style.display='block'}
+function rate(el){el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+function tryCast(){ oracleAsked?show('s31a'):show('s33') }
+function materialChange(){
+  alert('Material change recorded: “New evidence emerged — client sent revised requirements.” Recast unlocked.');
+  oracleAsked=false;show('s33');
+}
+function searchDates(){
+  const act=document.getElementById('activity').value;
+  if(act==='Medical procedure'){document.getElementById('medNote').style.display='block';setTimeout(()=>show('s42'),900);return}
+  show('s42');
+}
+function genPlan(){
+  const g=document.getElementById('goal').value.trim();
+  if(g.length<20){document.getElementById('vagueMsg').style.display='block';
+    document.getElementById('goal').value=g||'do well tomorrow';return}
+  show('s52');
+}
+document.getElementById('goal').value='Present the revised proposal to the client decision-maker on Thursday and secure agreement in principle';
+function saveReflection(){document.getElementById('jEntry').style.display='block';show('journal')}
+function weeklyOut(){document.getElementById('weekOut').style.display='block'}
+function openRouter(){onboarded=true;document.getElementById('tabbar').classList.add('visible');document.getElementById('fab').classList.add('visible');document.getElementById('routerModal').classList.add('open')}
+function closeRouter(){document.getElementById('routerModal').classList.remove('open')}
+function route(id){closeRouter();go(id)}
+async function demoF8(){
+  const steps=[['blueprint',2200],['oracle',1800],['s31',2200],['s31a',2200],['s33',3000],['s41',2000],['s42',2200],['s43',2600],['s51',2400],['s52',3200],['s54',2400],['journal',0]];
+  onboarded=true;
+  for(const [id,wait] of steps){show(id);if(wait)await new Promise(r=>setTimeout(r,wait))}
+}
+</script>
+</body>
+</html>
