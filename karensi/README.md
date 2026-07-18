@@ -26,7 +26,7 @@ Open `prototype/index.html` in a browser. The left panel links each flow:
 - **F7** Decision Router (compass button, bottom right)
 - **F8** Auto-guided end-to-end proposal journey: Blueprint → Oracle → Calendar → Battle Room → Journal
 
-Sample data reflects the primary user's profile: Ji Earth 己土 Day Master; QiMen Destiny attributes Open Door 開門, Heart Star 天心, Chief Deity 值符; favourable directions SW / NW / W / NE.
+Sample data reflects the primary user's profile — born 26 August 1972, 19:45, Kuala Lumpur: Four Pillars 壬子 year · 戊申 month · 己丑 day · 甲戌 hour (Ji Earth 己土 Day Master); QiMen Destiny attributes Open Door 開門, Heart Star 天心, Chief Deity 值符; Life Gua 6 Qian 乾 (West group); favourable directions SW / NW / W / NE. Pillars are hand-calculated and should be confirmed by the production BaZi engine, which must also apply the local solar-time correction (the 1972 Malaysia UTC+7:30 zone places the birth hour near the You–Xu boundary).
 
 ## Design language
 
