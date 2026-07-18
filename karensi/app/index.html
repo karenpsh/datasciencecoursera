@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karensi — Daily Framework</title>
+<style>
+  :root{
+    --midnight:#101c30; --midnight-2:#16263f; --midnight-3:#1e3050;
+    --jade:#1f5c4d; --jade-soft:#2e7a67; --ivory:#f5efe2; --ivory-dim:#cfc6b2;
+    --gold:#c9a45c; --gold-soft:#e0c690; --danger:#a05c50; --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Avenir Next','Segoe UI',system-ui,sans-serif}
+  html,body{background:#0a1220;color:var(--ivory);min-height:100%}
+  .wrap{max-width:480px;margin:0 auto;min-height:100vh;background:linear-gradient(170deg,var(--midnight) 0%,#0d1626 100%);
+    border-left:1px solid #1c2b45;border-right:1px solid #1c2b45;position:relative;padding-bottom:84px}
+  .screen{display:none;padding:24px 20px 30px}
+  .screen.active{display:block}
+  .eyebrow{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+  h2{font-size:21px;font-weight:600;margin-bottom:4px}
+  .lede{font-size:13px;color:var(--ivory-dim);line-height:1.55;margin-bottom:16px}
+  .card{background:var(--midnight-2);border:1px solid #26385a;border-radius:var(--radius);padding:15px;margin-bottom:11px}
+  .card h3{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+  .card p{font-size:14px;line-height:1.55}
+  .muted{color:var(--ivory-dim);font-size:12.5px;line-height:1.5}
+  .btn{display:block;width:100%;text-align:center;background:var(--jade);color:var(--ivory);border:none;border-radius:12px;
+    padding:13px;font-size:14px;font-weight:600;letter-spacing:.04em;cursor:pointer;margin-top:10px}
+  .btn:hover{background:var(--jade-soft)}
+  .btn.gold{background:transparent;border:1px solid var(--gold);color:var(--gold-soft)}
+  .btn.ghost{background:transparent;border:1px solid #33456a;color:var(--ivory-dim)}
+  .btn.small{padding:8px;font-size:12.5px;margin-top:8px}
+  .btn.danger{background:transparent;border:1px solid var(--danger);color:#d99a8d}
+  input,select,textarea{width:100%;background:var(--midnight-3);border:1px solid #33456a;border-radius:10px;
+    color:var(--ivory);padding:10px 12px;font-size:13.5px;margin:4px 0 11px;font-family:inherit}
+  textarea{resize:vertical}
+  label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8fa0b8}
+  .chip-row{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+  .chip{padding:7px 13px;border-radius:999px;border:1px solid #33456a;font-size:12.5px;color:var(--ivory-dim);cursor:pointer;user-select:none}
+  .chip.on{background:var(--jade);border-color:var(--jade-soft);color:var(--ivory)}
+  .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(13,20,36,.97);
+    border-top:1px solid #26385a;display:flex;justify-content:space-around;padding:9px 2px 16px;z-index:20}
+  .tab{text-align:center;font-size:9.5px;letter-spacing:.05em;color:#7386a3;cursor:pointer;width:60px}
+  .tab .ic{font-size:18px;display:block;margin-bottom:2px}
+  .tab.on{color:var(--gold-soft)}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+  .pill.rec{background:rgba(46,122,103,.25);color:#7fd0b8;border:1px solid var(--jade-soft)}
+  .pill.usable{background:rgba(201,164,92,.15);color:var(--gold-soft);border:1px solid var(--gold)}
+  .pill.neutral{background:rgba(140,150,170,.12);color:#9fb0c8;border:1px solid #46587a}
+  .pill.avoid{background:rgba(160,92,80,.15);color:#d99a8d;border:1px solid var(--danger)}
+  .banner{background:rgba(201,164,92,.1);border:1px solid var(--gold);border-radius:var(--radius);padding:12px;font-size:12.5px;line-height:1.5;margin-bottom:11px;color:var(--gold-soft)}
+  .kv{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #22334f;gap:10px}
+  .kv b{color:var(--ivory-dim);font-weight:400;white-space:nowrap}
+  .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;text-align:center;margin:10px 0}
+  .pillar{background:var(--midnight-3);border:1px solid #33456a;border-radius:10px;padding:9px 3px;font-size:11.5px}
+  .pillar .cn{font-size:19px;color:var(--gold-soft);display:block;margin:3px 0}
+  .pillar small{color:#7386a3;font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+  .back{font-size:12px;color:#8fa0b8;cursor:pointer;margin-bottom:12px;display:inline-block}
+  .checkrow{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.5;margin-bottom:10px;cursor:pointer}
+  .checkrow input{width:auto;margin:3px 0 0;accent-color:var(--gold)}
+  .done-flag{color:#7fd0b8;font-size:12.5px;margin-top:8px}
+  .item{cursor:pointer}
+  .item:hover{border-color:var(--gold)}
+  .topbar{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+  .topbar .gear{font-size:15px;cursor:pointer;color:#7386a3}
+  .empty{border:1px dashed #33456a;border-radius:var(--radius);padding:18px;text-align:center;color:#8fa0b8;font-size:13px;line-height:1.6;margin-bottom:11px}
+  .hint{background:rgba(31,92,77,.15);border-left:3px solid var(--jade-soft);padding:7px 11px;font-size:11.5px;color:#9fc6b8;margin-bottom:12px;border-radius:0 8px 8px 0}
+  .del{color:#d99a8d;font-size:11px;cursor:pointer;float:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ TODAY ============ -->
+<div class="screen active" id="today">
+  <div class="topbar"><div class="eyebrow" id="todayDate"></div><span class="gear" onclick="show('data')">⚙︎</span></div>
+  <h2>Daily Command Centre</h2>
+  <div id="todayBody"></div>
+</div>
+
+<!-- ============ DAY ENTRY ============ -->
+<div class="screen" id="dayentry">
+  <span class="back" onclick="show('today')">← Today</span>
+  <div class="eyebrow">Key in the day's data</div>
+  <h2 id="entryTitle">Day briefing</h2>
+  <p class="lede">From your almanac / QiMen reference. Best done the evening before.</p>
+  <label>For date</label><input type="date" id="d_date">
+  <label>Day pillar (e.g. 甲寅 Jia Yin)</label><input type="text" id="d_pillar" placeholder="Stem-branch of the day">
+  <label>Daily energy summary (2–4 sentences)</label><textarea id="d_summary" rows="3" placeholder="What kind of day is this?"></textarea>
+  <label>Interaction with your Ji Earth Day Master</label><textarea id="d_interact" rows="2" placeholder="How does this day meet your chart?"></textarea>
+  <label>Best use of the day</label>
+  <div class="chip-row" id="d_cat"></div>
+  <label>Main caution</label><input type="text" id="d_caution" placeholder="One practical warning">
+  <label>Earthly action — one concrete thing</label><input type="text" id="d_action" placeholder="The one action for today">
+  <div class="card"><h3>QiMen window · optional</h3>
+    <label>Time window</label><input type="text" id="d_qw" placeholder="e.g. 2:00–4:00 PM">
+    <label>Direction</label><input type="text" id="d_qd" placeholder="e.g. Northwest">
+    <label>Use it for</label><input type="text" id="d_qa" placeholder="e.g. strategic conversation with decision-maker">
+  </div>
+  <button class="btn" onclick="saveDay()">Save day</button>
+</div>
+
+<!-- ============ BLUEPRINT ============ -->
+<div class="screen" id="blueprint">
+  <div class="eyebrow">Blueprint</div>
+  <h2>己土 Ji Earth Day Master</h2>
+  <p class="lede">26 Aug 1972 · 7:45 PM · Kuala Lumpur</p>
+  <div class="card"><h3>Four Pillars</h3>
+    <div class="pillars">
+      <div class="pillar"><small>Hour</small><span class="cn">甲戌</span>Jia Xu</div>
+      <div class="pillar"><small>Day</small><span class="cn">己丑</span>Ji Chou</div>
+      <div class="pillar"><small>Month</small><span class="cn">戊申</span>Wu Shen</div>
+      <div class="pillar"><small>Year</small><span class="cn">壬子</span>Ren Zi</div>
+    </div>
+    <p class="muted">Solar-time correction places the hour near the 酉/戌 boundary — hour-dependent readings carry uncertainty.</p>
+    <div class="kv"><b>QiMen Destiny</b><span>Open Door · Heart Star · Chief Deity</span></div>
+    <div class="kv"><b>Life Gua</b><span>6 Qian 乾 · West group</span></div>
+    <div class="kv"><b>Favourable directions</b><span>SW · NW · W · NE</span></div>
+  </div>
+  <div class="card"><h3>Season themes · keyed by you</h3>
+    <label>Annual theme</label><input type="text" id="bp_year" placeholder="This solar year's theme…">
+    <label>Monthly theme</label><input type="text" id="bp_month" placeholder="This solar month's theme + Ten God…">
+    <label>Current Luck Pillar note</label><input type="text" id="bp_luck" placeholder="e.g. 癸卯 · ages ~46–56 · …">
+    <button class="btn small" onclick="saveBlueprint()">Save themes</button>
+    <div class="done-flag" id="bpSaved" style="display:none">✓ Saved</div>
+  </div>
+  <div class="banner">Blueprint is your stable layer. Re-read it monthly; edit themes at each solar month and year transition.</div>
+</div>
+
+<!-- ============ ORACLE ============ -->
+<div class="screen" id="oracle">
+  <div class="eyebrow">Oracle</div>
+  <h2>Yi Jing counsel</h2>
+  <p class="lede">Cast physically as you prefer — Karensi frames the question, guards repetition, and keeps the record.</p>
+  <div id="oracleList"></div>
+  <button class="btn" onclick="newReading()">New reading</button>
+</div>
+
+<div class="screen" id="guardrail">
+  <div class="eyebrow" style="margin-top:40px">Guardrail</div>
+  <h2>You have already consulted this situation</h2>
+  <p class="lede" id="guardText"></p>
+  <button class="btn" onclick="viewReading(guardTarget)">Review previous guidance</button>
+  <button class="btn gold" onclick="materialChange()">Something material has changed</button>
+  <button class="btn ghost" onclick="show('oracle')">Cancel</button>
+</div>
+
+<div class="screen" id="readform">
+  <span class="back" onclick="show('oracle')">← Oracle</span>
+  <div class="eyebrow">Frame, cast, record</div>
+  <h2>New reading</h2>
+  <label>What is happening?</label><textarea id="r_q" rows="2"></textarea>
+  <label>What outcome do you seek?</label><input type="text" id="r_outcome">
+  <label>What is within your control?</label><input type="text" id="r_control">
+  <label>Weight</label>
+  <div class="chip-row"><div class="chip on" data-v="ordinary" onclick="pick(this)">Ordinary · 7-day cooldown</div><div class="chip" data-v="major" onclick="pick(this)">Major · 14-day</div></div>
+  <div class="hint">Now cast. Then key in what you received:</div>
+  <label>Present hexagram</label><input type="text" id="r_hex" placeholder="e.g. 5 需 Xu — Waiting">
+  <label>Changing lines → resulting hexagram</label><input type="text" id="r_change" placeholder="e.g. line 4 → 43 夬 Guai">
+  <label>Diagnosis (your interpretation)</label><textarea id="r_diag" rows="2"></textarea>
+  <label>Posture · do · avoid</label><textarea id="r_posture" rows="2"></textarea>
+  <label>Review in (days)</label><input type="number" id="r_review" value="7" min="1">
+  <button class="btn" onclick="saveReading()">Save reading</button>
+</div>
+
+<div class="screen" id="readview">
+  <span class="back" onclick="show('oracle')">← Oracle</span>
+  <div id="readBody"></div>
+</div>
+
+<!-- ============ CALENDAR ============ -->
+<div class="screen" id="calendar">
+  <div class="eyebrow">Calendar</div>
+  <h2>Selected dates</h2>
+  <p class="lede">Key in candidate dates from your Tong Shu, with their quality and reasons.</p>
+  <div id="dateList"></div>
+  <button class="btn" onclick="show('dateform')">Add a date</button>
+</div>
+
+<div class="screen" id="dateform">
+  <span class="back" onclick="show('calendar')">← Calendar</span>
+  <div class="eyebrow">Tong Shu entry</div>
+  <h2>Add a candidate date</h2>
+  <label>Activity</label>
+  <select id="e_act"><option>Sign agreement</option><option>Launch business or campaign</option><option>Important meeting</option><option>Start a new role</option><option>Travel</option><option>Move house</option><option>Renovation</option><option>Medical procedure</option><option>Marriage or engagement</option><option>Hire important staff</option><option>Begin a long-term project</option><option>Debt collection</option><option>Remove or end something</option><option>Cleansing or decluttering</option><option>Funeral or burial</option></select>
+  <p class="muted" id="medWarn" style="display:none;color:var(--gold-soft);margin-bottom:10px">Medical urgency overrides date selection — follow your clinician first.</p>
+  <label>Date</label><input type="date" id="e_date">
+  <label>Quality</label>
+  <div class="chip-row"><div class="chip on" data-v="rec" onclick="pick(this)">Recommended</div><div class="chip" data-v="usable" onclick="pick(this)">Usable</div><div class="chip" data-v="neutral" onclick="pick(this)">Neutral</div><div class="chip" data-v="avoid" onclick="pick(this)">Avoid</div></div>
+  <label>Day Officer / classification</label><input type="text" id="e_officer" placeholder="e.g. 成 Success Officer">
+  <label>Why (best for / avoid)</label><textarea id="e_note" rows="2"></textarea>
+  <label>QiMen hours (optional)</label><input type="text" id="e_hours" placeholder="e.g. 2–4 PM NW Open Door">
+  <button class="btn" onclick="saveEvent()">Save date</button>
+</div>
+
+<!-- ============ BATTLE ROOM ============ -->
+<div class="screen" id="battle">
+  <div class="eyebrow">Battle Room</div>
+  <h2>Tactical plans</h2>
+  <p class="lede">Important actions only. Key in the QiMen chart data for your chosen hour.</p>
+  <div id="planList"></div>
+  <button class="btn" onclick="show('planform')">New battle plan</button>
+</div>
+
+<div class="screen" id="planform">
+  <span class="back" onclick="show('battle')">← Battle Room</span>
+  <div class="eyebrow">Goal definition</div>
+  <h2>The Battle Room needs a clear goal</h2>
+  <label>Specific goal — what, with whom, by when</label><textarea id="p_goal" rows="2"></textarea>
+  <p class="muted" id="vagueMsg" style="display:none;color:var(--gold-soft);margin-bottom:8px">Too vague. Name the person, the outcome and the moment.</p>
+  <label>Date & primary window</label><input type="text" id="p_window" placeholder="e.g. Thu 30 Jul · 2:00–4:00 PM">
+  <label>Backup window</label><input type="text" id="p_backup">
+  <label>Direction & how to use it</label><input type="text" id="p_dir" placeholder="e.g. NW — travel toward; sit facing">
+  <label>Tactical posture</label>
+  <select id="p_posture"><option>Open directly</option><option>Build rapport first</option><option>Present evidence</option><option>Delay commitment</option><option>Seek an intermediary</option><option>Conceal intentions</option><option>Ask questions</option><option>Negotiate from value</option><option>Withdraw and reposition</option></select>
+  <label>QiMen components (Deity · Star · Door · notes)</label><textarea id="p_comp" rows="2" placeholder="e.g. 開門 Open Door · 天心 Heart Star · …"></textarea>
+  <label>Checklist — one item per line</label><textarea id="p_check" rows="3" placeholder="Prepare three facts&#10;Open with shared interests&#10;Make the request inside the window&#10;Record the outcome"></textarea>
+  <button class="btn" onclick="savePlan()">Save plan</button>
+</div>
+
+<div class="screen" id="planview">
+  <span class="back" onclick="show('battle')">← Battle Room</span>
+  <div id="planBody"></div>
+</div>
+
+<!-- ============ JOURNAL ============ -->
+<div class="screen" id="journal">
+  <div class="eyebrow">Journal</div>
+  <h2>Action & outcome</h2>
+  <div class="chip-row" id="areaFilter"></div>
+  <div id="journalList"></div>
+  <button class="btn" onclick="show('entryform')">New entry</button>
+  <button class="btn gold" onclick="startWeekly()">Weekly review</button>
+</div>
+
+<div class="screen" id="entryform">
+  <span class="back" onclick="show('journal')">← Journal</span>
+  <div class="eyebrow">Journal entry</div>
+  <h2>Record it</h2>
+  <label>Life area</label>
+  <select id="j_area"><option>Purpose</option><option>Wellness</option><option>Financial life</option><option>Family</option><option>Relationship</option><option>Contribution</option></select>
+  <label>System</label>
+  <select id="j_sys"><option>Today / BaZi</option><option>Oracle / Yi Jing</option><option>Calendar / Tong Shu</option><option>Battle Room / QiMen</option><option>None</option></select>
+  <label>Question or goal</label><input type="text" id="j_q">
+  <label>Guidance received</label><textarea id="j_g" rows="2"></textarea>
+  <label>Action taken</label><textarea id="j_a" rows="2"></textarea>
+  <label>Outcome</label><textarea id="j_o" rows="2"></textarea>
+  <label>Usefulness</label>
+  <div class="chip-row"><div class="chip" data-v="Very" onclick="pick(this)">Very</div><div class="chip on" data-v="Somewhat" onclick="pick(this)">Somewhat</div><div class="chip" data-v="Not really" onclick="pick(this)">Not really</div></div>
+  <label>Lesson</label><input type="text" id="j_l">
+  <button class="btn" onclick="saveEntry()">Save entry</button>
+</div>
+
+<div class="screen" id="weekly">
+  <span class="back" onclick="show('journal')">← Journal</span>
+  <div class="eyebrow">Weekly review · 10–15 min</div>
+  <h2 id="weekTitle">This week</h2>
+  <label>What moved forward?</label><textarea id="w_fwd" rows="2"></textarea>
+  <label>What stayed blocked?</label><textarea id="w_blk" rows="2"></textarea>
+  <label>Life area needing attention</label>
+  <select id="w_area"><option>Purpose</option><option>Wellness</option><option>Financial life</option><option>Family</option><option>Relationship</option><option>Contribution</option></select>
+  <label>Three priorities for next week</label><textarea id="w_pri" rows="3" placeholder="One per line"></textarea>
+  <label>One date to select (→ Calendar)</label><input type="text" id="w_date">
+  <label>One important conversation</label><input type="text" id="w_conv">
+  <label>One self-care action</label><input type="text" id="w_care">
+  <button class="btn" onclick="saveWeekly()">Save week</button>
+</div>
+
+<!-- ============ DATA / SETTINGS ============ -->
+<div class="screen" id="data">
+  <span class="back" onclick="show('today')">← Today</span>
+  <div class="eyebrow">Your data</div>
+  <h2>Backup & boundaries</h2>
+  <div class="card"><h3>Backup</h3>
+    <p class="muted">Everything lives in this browser. Export a JSON backup regularly; import restores it on any device.</p>
+    <button class="btn small" onclick="exportData()">Export backup</button>
+    <button class="btn small ghost" onclick="document.getElementById('importFile').click()">Import backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+  </div>
+  <div class="card"><h3>Keyed days</h3><p class="muted" id="dayCount"></p>
+    <button class="btn small ghost" onclick="show('dayentry');loadDayForm(nextDayKey())">Key in tomorrow</button></div>
+  <div class="card"><h3>Boundaries</h3>
+    <p class="muted">Guidance, not guarantees. Professionals for medical, financial and legal decisions. Repeated divination is discouraged. You remain the sovereign.</p></div>
+  <div class="card"><h3>Danger zone</h3>
+    <button class="btn small danger" onclick="wipe()">Erase all data</button></div>
+</div>
+
+<div class="tabbar">
+  <div class="tab on" data-t="today" onclick="show('today')"><span class="ic">☀️</span>Today</div>
+  <div class="tab" data-t="blueprint" onclick="show('blueprint')"><span class="ic">🀄</span>Blueprint</div>
+  <div class="tab" data-t="oracle" onclick="show('oracle')"><span class="ic">☯️</span>Oracle</div>
+  <div class="tab" data-t="calendar" onclick="show('calendar')"><span class="ic">📅</span>Calendar</div>
+  <div class="tab" data-t="battle" onclick="show('battle')"><span class="ic">⚔️</span>Battle</div>
+  <div class="tab" data-t="journal" onclick="show('journal')"><span class="ic">📖</span>Journal</div>
+</div>
+</div>
+
+<script>
+/* ---------- store ---------- */
+const DEFAULT={days:{},journal:[],readings:[],events:[],plans:[],weeks:[],blueprint:{}};
+let db=Object.assign({},DEFAULT,JSON.parse(localStorage.getItem('karensi')||'{}'));
+const save=()=>localStorage.setItem('karensi',JSON.stringify(db));
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CATS=['Create','Manage','Perform','Influence','Support','Reset','Heal','Learn','Negotiate','Remove','Rest','Launch'];
+const AREAS=['All','Purpose','Wellness','Financial life','Family','Relationship','Contribution'];
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nextDayKey=()=>{const d=new Date(Date.now()+864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=k=>new Date(k+'T12:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+let areaSel='All', guardTarget=null, pendingQ=null;
+
+/* ---------- nav ---------- */
+const renders={today:renderToday,oracle:renderOracle,calendar:renderCal,battle:renderBattle,journal:renderJournal,data:renderData,blueprint:renderBP};
+const mains={today:'today',dayentry:'today',data:'today',blueprint:'blueprint',oracle:'oracle',guardrail:'oracle',readform:'oracle',readview:'oracle',calendar:'calendar',dateform:'calendar',battle:'battle',planform:'battle',planview:'battle',journal:'journal',entryform:'journal',weekly:'journal'};
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',mains[id]===t.dataset.t));
+  if(renders[id])renders[id]();
+  window.scrollTo(0,0);
+}
+function pick(el){[...el.parentElement.children].forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+const picked=rowEl=>rowEl.querySelector('.chip.on')?.dataset.v||rowEl.querySelector('.chip.on')?.textContent;
+
+/* ---------- today ---------- */
+function renderToday(){
+  const k=todayKey(), d=db.days[k];
+  document.getElementById('todayDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+(d&&d.pillar?' · '+d.pillar:'');
+  const el=document.getElementById('todayBody');
+  if(!d){
+    el.innerHTML=`<div class="empty">No data keyed for today.<br>Open your almanac and key in the day's briefing — it takes two minutes.</div>
+    <button class="btn" onclick="show('dayentry');loadDayForm(todayKey())">Key in today</button>
+    <button class="btn ghost" onclick="show('dayentry');loadDayForm(nextDayKey())">Key in tomorrow instead</button>`;
+    renderUpcomingInto(el);return;
+  }
+  let h='';
+  if(d.summary)h+=`<div class="card"><h3>Daily energy</h3><p>${esc(d.summary)}</p></div>`;
+  if(d.interact)h+=`<div class="card"><h3>For your Ji Earth Day Master</h3><p>${esc(d.interact)}</p></div>`;
+  if(d.cat)h+=`<div class="card"><h3>Best use of the day</h3><p><span class="pill rec">${esc(d.cat)}</span></p></div>`;
+  if(d.caution)h+=`<div class="card"><h3>Main caution</h3><p>${esc(d.caution)}</p></div>`;
+  h+=`<div class="card"><h3>Earthly action</h3><p>${esc(d.action||'—')}</p>`+
+    (d.done?`<div class="done-flag">✓ Done — recorded in your Journal.</div>`
+      :`<button class="btn small" onclick="markDone()">Mark done</button>`)+`</div>`;
+  if(d.qw)h+=`<div class="card" style="border-color:var(--gold)"><h3>QiMen window</h3><p><b>${esc(d.qw)}${d.qd?' · '+esc(d.qd):''}</b></p><p class="muted">${esc(d.qa||'')}</p></div>`;
+  h+=`<div class="card"><h3>Was this relevant?</h3><div class="chip-row">`+
+    ['Yes','Partly','No'].map(v=>`<div class="chip ${d.rating===v?'on':''}" onclick="rateDay('${v}')">${v}</div>`).join('')+`</div></div>`;
+  h+=`<button class="btn ghost small" onclick="show('dayentry');loadDayForm('${k}')">Edit today's data</button>
+      <button class="btn ghost small" onclick="show('dayentry');loadDayForm(nextDayKey())">Key in tomorrow</button>`;
+  el.innerHTML=h;
+  renderUpcomingInto(el);
+}
+function renderUpcomingInto(el){
+  const up=db.events.filter(e=>e.date>=todayKey()).sort((a,b)=>a.date<b.date?-1:1).slice(0,3);
+  const rv=db.readings.filter(r=>!r.closed&&r.review&&r.review<=todayKey());
+  let h='';
+  if(rv.length)h+=`<div class="banner">☯️ ${rv.length} Oracle reading${rv.length>1?'s':''} due for review — open the Oracle tab.</div>`;
+  if(up.length)h+=`<div class="card"><h3>Upcoming selected dates</h3>`+up.map(e=>`<div class="kv"><b>${fmt(e.date)}</b><span>${esc(e.act)}</span></div>`).join('')+`</div>`;
+  el.insertAdjacentHTML('beforeend',h);
+}
+function markDone(){
+  const k=todayKey();db.days[k].done=true;
+  db.journal.unshift({date:k,area:'Purpose',sys:'Today / BaZi',q:db.days[k].action,g:db.days[k].summary||'',a:'Daily action completed',o:'',rating:'',lesson:''});
+  save();renderToday();
+}
+function rateDay(v){db.days[todayKey()].rating=v;save();renderToday()}
+function loadDayForm(k){
+  document.getElementById('entryTitle').textContent=(k===todayKey()?'Today':'Briefing for '+fmt(k));
+  const d=db.days[k]||{};
+  d_date.value=k;d_pillar.value=d.pillar||'';d_summary.value=d.summary||'';d_interact.value=d.interact||'';
+  d_caution.value=d.caution||'';d_action.value=d.action||'';d_qw.value=d.qw||'';d_qd.value=d.qd||'';d_qa.value=d.qa||'';
+  const row=document.getElementById('d_cat');
+  row.innerHTML=CATS.map(c=>`<div class="chip ${d.cat===c?'on':''}" onclick="pick(this)">${c}</div>`).join('');
+}
+function saveDay(){
+  const k=d_date.value||todayKey();
+  const prev=db.days[k]||{};
+  db.days[k]={pillar:d_pillar.value,summary:d_summary.value,interact:d_interact.value,
+    cat:document.querySelector('#d_cat .chip.on')?.textContent||'',caution:d_caution.value,action:d_action.value,
+    qw:d_qw.value,qd:d_qd.value,qa:d_qa.value,done:prev.done||false,rating:prev.rating||''};
+  save();show('today');
+}
+
+/* ---------- blueprint ---------- */
+function renderBP(){bp_year.value=db.blueprint.year||'';bp_month.value=db.blueprint.month||'';bp_luck.value=db.blueprint.luck||'';document.getElementById('bpSaved').style.display='none'}
+function saveBlueprint(){db.blueprint={year:bp_year.value,month:bp_month.value,luck:bp_luck.value};save();document.getElementById('bpSaved').style.display='block'}
+
+/* ---------- oracle ---------- */
+function renderOracle(){
+  const el=document.getElementById('oracleList');
+  const open=db.readings.filter(r=>!r.closed),closed=db.readings.filter(r=>r.closed);
+  let h='';
+  if(!db.readings.length)h=`<div class="empty">No readings yet. Frame a question, cast as you normally do, and record what you received.</div>`;
+  open.forEach(r=>{const due=r.review&&r.review<=todayKey();
+    h+=`<div class="card item" onclick="viewReading(${r.id})">${due?'<span class="pill usable">Review due</span> ':''}<p style="margin-top:${due?'8px':'0'}"><b>${esc(r.q)}</b></p><p class="muted">${esc(r.hex||'')}${r.review?' · review '+fmt(r.review):''}</p></div>`});
+  if(closed.length)h+=`<p class="muted" style="margin:10px 0 6px">Closed</p>`+closed.map(r=>`<div class="card item" style="opacity:.6" onclick="viewReading(${r.id})"><p>${esc(r.q)}</p></div>`).join('');
+  el.innerHTML=h;
+}
+function similar(q){
+  const words=s=>new Set((s||'').toLowerCase().split(/\W+/).filter(w=>w.length>3));
+  const a=words(q);
+  return db.readings.find(r=>{
+    if(r.closed||r.materialChange)return false;
+    const cd=(r.weight==='major'?14:7)*864e5;
+    if(Date.now()-r.ts>cd)return false;
+    const b=words(r.q);let n=0;a.forEach(w=>{if(b.has(w))n++});
+    return n>=2;
+  });
+}
+function newReading(){pendingQ=null;r_q.value='';r_outcome.value='';r_control.value='';r_hex.value='';r_change.value='';r_diag.value='';r_posture.value='';r_review.value=7;show('readform')}
+function saveReading(){
+  const q=r_q.value.trim();
+  if(!q){alert('Frame the situation first — what is happening?');return}
+  const dup=similar(q);
+  if(dup&&pendingQ!==q){
+    guardTarget=dup.id;pendingQ=q;
+    document.getElementById('guardText').textContent=`“${dup.q}” was asked on ${fmt(new Date(dup.ts).toISOString().slice(0,10))}. The cooldown is ${dup.weight==='major'?14:7} days. Review the previous guidance before casting again.`;
+    show('guardrail');return;
+  }
+  const days=parseInt(r_review.value)||7;
+  const review=new Date(Date.now()+days*864e5).toISOString().slice(0,10);
+  db.readings.unshift({id:Date.now(),ts:Date.now(),q,outcome:r_outcome.value,control:r_control.value,
+    weight:picked(document.querySelector('#readform .chip-row'))||'ordinary',
+    hex:r_hex.value,change:r_change.value,diag:r_diag.value,posture:r_posture.value,review,facts:[],closed:false});
+  pendingQ=null;save();show('oracle');
+}
+function materialChange(){
+  const note=prompt('What has materially changed? (new offer / decision-maker / terms / relationship / new evidence)');
+  if(!note)return;
+  const r=db.readings.find(x=>x.id===guardTarget);
+  if(r){r.materialChange=note;r.facts.push({d:todayKey(),t:'Material change: '+note})}
+  save();show('readform');
+}
+function viewReading(id){
+  const r=db.readings.find(x=>x.id===id);if(!r)return;
+  let h=`<div class="eyebrow">Reading · ${fmt(new Date(r.ts).toISOString().slice(0,10))}</div><h2>${esc(r.q)}</h2>`;
+  if(r.hex)h+=`<div class="card"><h3>Hexagram</h3><p>${esc(r.hex)}${r.change?' · '+esc(r.change):''}</p></div>`;
+  if(r.diag)h+=`<div class="card"><h3>Diagnosis</h3><p>${esc(r.diag)}</p></div>`;
+  if(r.posture)h+=`<div class="card"><h3>Posture · do · avoid</h3><p>${esc(r.posture)}</p></div>`;
+  if(r.facts.length)h+=`<div class="card"><h3>Since then</h3>`+r.facts.map(f=>`<p class="muted">${fmt(f.d)} — ${esc(f.t)}</p>`).join('')+`</div>`;
+  h+=`<div class="card"><h3>Review</h3><p class="muted">${r.review?fmt(r.review):'—'}${r.closed?' · closed':''}</p></div>`;
+  if(!r.closed)h+=`<button class="btn small gold" onclick="addFact(${r.id})">Add a fact / action taken</button>
+    <button class="btn small ghost" onclick="closeReading(${r.id})">Close reading</button>`;
+  document.getElementById('readBody').innerHTML=h;show('readview');
+}
+function addFact(id){const t=prompt('What happened, or what did you do?');if(!t)return;
+  const r=db.readings.find(x=>x.id===id);r.facts.push({d:todayKey(),t});save();viewReading(id)}
+function closeReading(id){const r=db.readings.find(x=>x.id===id);r.closed=true;save();show('oracle')}
+
+/* ---------- calendar ---------- */
+function renderCal(){
+  const el=document.getElementById('dateList');
+  const evs=[...db.events].sort((a,b)=>a.date<b.date?-1:1);
+  if(!evs.length){el.innerHTML=`<div class="empty">No dates yet. When you shortlist days in your Tong Shu, key them in here with their quality and reasons.</div>`;return}
+  el.innerHTML=evs.map((e,i)=>`<div class="card"><span class="del" onclick="delEvent(${i})">remove</span><span class="pill ${e.quality}">${{rec:'Recommended',usable:'Usable',neutral:'Neutral',avoid:'Avoid'}[e.quality]}</span>
+    <p style="margin-top:8px"><b>${fmt(e.date)}</b> · ${esc(e.act)}</p>
+    ${e.officer?`<p class="muted">${esc(e.officer)}</p>`:''}${e.note?`<p class="muted">${esc(e.note)}</p>`:''}${e.hours?`<p class="muted">QiMen: ${esc(e.hours)}</p>`:''}</div>`).join('');
+}
+document.getElementById('e_act').addEventListener('change',e=>{document.getElementById('medWarn').style.display=e.target.value==='Medical procedure'?'block':'none'});
+function saveEvent(){
+  if(!e_date.value){alert('Pick the date.');return}
+  db.events.push({act:e_act.value,date:e_date.value,quality:picked(document.querySelector('#dateform .chip-row'))||'rec',
+    officer:e_officer.value,note:e_note.value,hours:e_hours.value});
+  e_officer.value='';e_note.value='';e_hours.value='';save();show('calendar');
+}
+function delEvent(i){db.events.splice(i,1);save();renderCal()}
+
+/* ---------- battle ---------- */
+function renderBattle(){
+  const el=document.getElementById('planList');
+  if(!db.plans.length){el.innerHTML=`<div class="empty">No plans. Define a clear goal, choose the hour from your QiMen chart, and key in the deployment.</div>`;return}
+  el.innerHTML=db.plans.map(p=>`<div class="card item" onclick="viewPlan(${p.id})">${p.reflected?'<span class="pill rec">Reflected</span> ':p.window?'<span class="pill usable">Armed</span> ':''}<p style="margin-top:6px"><b>${esc(p.goal)}</b></p><p class="muted">${esc(p.window||'')}</p></div>`).join('');
+}
+function savePlan(){
+  const g=p_goal.value.trim();
+  if(g.length<20){document.getElementById('vagueMsg').style.display='block';return}
+  db.plans.unshift({id:Date.now(),goal:g,window:p_window.value,backup:p_backup.value,dir:p_dir.value,
+    posture:p_posture.value,comp:p_comp.value,
+    check:p_check.value.split('\n').filter(Boolean).map(t=>({t,done:false})),reflected:false});
+  p_goal.value='';p_check.value='';document.getElementById('vagueMsg').style.display='none';
+  save();show('battle');
+}
+function viewPlan(id){
+  const p=db.plans.find(x=>x.id===id);if(!p)return;
+  let h=`<div class="eyebrow">Battle Plan</div><h2>${esc(p.goal)}</h2>
+  <div class="card" style="border-color:var(--gold)"><h3>Time</h3><p><b>${esc(p.window||'—')}</b>${p.backup?` · backup ${esc(p.backup)}`:''}</p></div>
+  <div class="card"><h3>Direction</h3><p>${esc(p.dir||'—')}</p></div>
+  <div class="card"><h3>Posture</h3><p>${esc(p.posture)}</p></div>`;
+  if(p.comp)h+=`<div class="card"><h3>Components</h3><p class="muted">${esc(p.comp)}</p></div>`;
+  if(p.check.length)h+=`<div class="card"><h3>Checklist</h3>`+p.check.map((c,i)=>
+    `<div class="checkrow"><input type="checkbox" ${c.done?'checked':''} onchange="tickPlan(${p.id},${i})"><span>${esc(c.t)}</span></div>`).join('')+`</div>`;
+  h+=p.reflected?`<div class="banner">Reflected — outcome recorded in the Journal.</div>`
+    :`<button class="btn" onclick="reflectPlan(${p.id})">The action happened → reflect</button>`;
+  document.getElementById('planBody').innerHTML=h;show('planview');
+}
+function tickPlan(id,i){const p=db.plans.find(x=>x.id===id);p.check[i].done=!p.check[i].done;save()}
+function reflectPlan(id){
+  const p=db.plans.find(x=>x.id===id);
+  const o=prompt('Outcome — what happened?');if(o===null)return;
+  const l=prompt('Lesson?')||'';
+  p.reflected=true;
+  db.journal.unshift({date:todayKey(),area:'Financial life',sys:'Battle Room / QiMen',q:p.goal,g:`${p.window} · ${p.dir} · ${p.posture}`,a:'Executed battle plan',o,rating:'',lesson:l});
+  save();viewPlan(id);
+}
+
+/* ---------- journal ---------- */
+function renderJournal(){
+  document.getElementById('areaFilter').innerHTML=AREAS.map(a=>`<div class="chip ${areaSel===a?'on':''}" onclick="areaSel='${a}';renderJournal()">${a}</div>`).join('');
+  const el=document.getElementById('journalList');
+  const list=db.journal.filter(j=>areaSel==='All'||j.area===areaSel);
+  const wk=db.weeks[0];
+  let h='';
+  if(wk)h+=`<div class="card"><h3>Latest weekly review · ${fmt(wk.date)}</h3>
+    <p class="muted">${esc(wk.pri).split('\n').filter(Boolean).map(p=>'◆ '+esc(p)).join('<br>')}</p>
+    ${wk.datepick?`<p class="muted">◆ Date to select: ${esc(wk.datepick)}</p>`:''}
+    ${wk.conv?`<p class="muted">◆ Conversation: ${esc(wk.conv)}</p>`:''}
+    ${wk.care?`<p class="muted">◆ Self-care: ${esc(wk.care)}</p>`:''}</div>`;
+  if(!list.length)h+=`<div class="empty">No entries${areaSel!=='All'?' in '+areaSel:''} yet. Guidance becomes intelligence only when you record what you did.</div>`;
+  h+=list.slice(0,30).map(j=>`<div class="card"><h3>${fmt(j.date)} · ${esc(j.sys)} · ${esc(j.area)}</h3>
+    <p><b>${esc(j.q||'')}</b></p>${j.a?`<p class="muted">Action: ${esc(j.a)}</p>`:''}${j.o?`<p class="muted">Outcome: ${esc(j.o)}</p>`:''}${j.lesson?`<p class="muted">Lesson: ${esc(j.lesson)}</p>`:''}${j.rating?`<p class="muted">Usefulness: ${esc(j.rating)}</p>`:''}</div>`).join('');
+  el.innerHTML=h;
+}
+function saveEntry(){
+  db.journal.unshift({date:todayKey(),area:j_area.value,sys:j_sys.value,q:j_q.value,g:j_g.value,a:j_a.value,o:j_o.value,
+    rating:picked(document.querySelector('#entryform .chip-row'))||'',lesson:j_l.value});
+  j_q.value='';j_g.value='';j_a.value='';j_o.value='';j_l.value='';
+  save();show('journal');
+}
+function startWeekly(){document.getElementById('weekTitle').textContent='Week of '+fmt(todayKey());show('weekly')}
+function saveWeekly(){
+  db.weeks.unshift({date:todayKey(),fwd:w_fwd.value,blk:w_blk.value,area:w_area.value,pri:w_pri.value,datepick:w_date.value,conv:w_conv.value,care:w_care.value});
+  w_fwd.value='';w_blk.value='';w_pri.value='';w_date.value='';w_conv.value='';w_care.value='';
+  save();show('journal');
+}
+
+/* ---------- data ---------- */
+function renderData(){document.getElementById('dayCount').textContent=Object.keys(db.days).length+' day briefings · '+db.journal.length+' journal entries · '+db.readings.length+' readings'}
+function exportData(){
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(db,null,1));
+  a.download='karensi-backup-'+todayKey()+'.json';a.click();
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{db=Object.assign({},DEFAULT,JSON.parse(rd.result));save();alert('Backup restored.');show('today')}catch(e){alert('Not a valid Karensi backup file.')}};
+  rd.readAsText(f);
+}
+function wipe(){if(confirm('Erase ALL Karensi data in this browser? Export a backup first.')){localStorage.removeItem('karensi');db=JSON.parse(JSON.stringify(DEFAULT));show('today')}}
+
+renderToday();
+</script>
+</body>
+</html>

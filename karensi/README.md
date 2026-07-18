@@ -12,6 +12,16 @@ Karensi is a personal celestial strategy application integrating BaZi 八字, Yi
 | [`docs/screen-map.md`](docs/screen-map.md) | MVP screen inventory — every screen (S-00…S-96) with components, states and navigation structure |
 | [`docs/user-flows.md`](docs/user-flows.md) | Clickable user-flow specification — flows F1–F8 with click-by-click steps, mermaid diagrams, edge cases and guardrails |
 | [`prototype/index.html`](prototype/index.html) | Self-contained clickable HTML prototype — open in any browser, no build step |
+| [`app/index.html`](app/index.html) | **Working daily app** (manual-data mode) — key in each day's almanac data yourself; the framework, guardrails, journal and reviews all function and persist in your browser (localStorage, with JSON export/import backup) |
+
+## Daily use (app/index.html)
+
+1. Save `app/index.html` somewhere permanent and open it in your everyday browser (bookmark it — data lives in that browser's storage).
+2. **Evening before:** Today tab → "Key in tomorrow" — enter day pillar, energy summary, best-use category, caution, one Earthly action, optional QiMen window (from your own Tong Shu / QiMen references).
+3. **Morning (2–3 min):** read the briefing, then during the day mark the action done (auto-journals) and rate relevance.
+4. **As needed:** Oracle (frames your question, enforces the 7/14-day repetition cooldown, tracks review dates), Calendar (key in shortlisted Tong Shu dates), Battle Room (clear-goal gate, checklist, reflection → journal).
+5. **Weekly:** Journal tab → Weekly review → produces your three priorities, date task, conversation and self-care action.
+6. **Backup:** gear icon on Today → Export backup (JSON). Import restores on any device.
 
 ## How to use the prototype
 
